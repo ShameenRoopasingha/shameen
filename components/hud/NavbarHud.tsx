@@ -3,8 +3,8 @@
 import { motion } from "framer-motion";
 import { Command, Menu, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useTelemetryAudio } from "@/hooks/useTelemetryAudio";
+import type { PortfolioData } from "@/types/portfolio";
 
 const NAV_LINKS = [
   { id: "systems", label: "Systems" },
@@ -14,11 +14,13 @@ const NAV_LINKS = [
 ] as const;
 
 interface NavbarHudProps {
+  identity: PortfolioData["identity"];
   onOpenPalette: () => void;
   onAudioToggleToast: (enabled: boolean) => void;
 }
 
 export function NavbarHud({
+  identity,
   onOpenPalette,
   onAudioToggleToast,
 }: NavbarHudProps) {
@@ -72,16 +74,16 @@ export function NavbarHud({
           className="flex min-h-[44px] min-w-0 items-center gap-2.5 pr-1 sm:gap-3 sm:pr-2"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-2)] font-mono text-xs font-medium tracking-wider text-[var(--ink-primary)]">
-            {PORTFOLIO_DATA.identity.monogram}
+            {identity.monogram}
           </span>
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-display text-[13px] font-semibold tracking-tight text-[var(--ink-primary)] sm:text-sm">
-              {PORTFOLIO_DATA.identity.name}
+              {identity.name}
             </span>
             <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--ink-secondary)]">
               <span className="signal-led inline-block shrink-0" aria-hidden="true" />
               <span className="hidden lg:inline">
-                {PORTFOLIO_DATA.identity.availability}
+                {identity.availability}
               </span>
               <span className="truncate lg:hidden">ONLINE · CMB</span>
             </span>

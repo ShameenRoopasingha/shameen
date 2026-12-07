@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { BlueprintShell } from "@/components/ui/BlueprintShell";
 import { HeliosMotionProvider } from "@/components/ui/MotionPrimitives";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { getPublishedPortfolioData } from "@/lib/cms/queries";
 import { TelemetryAudioProvider } from "@/hooks/useTelemetryAudio";
 import "./globals.css";
 
@@ -27,15 +27,19 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: `${PORTFOLIO_DATA.identity.name} — ${PORTFOLIO_DATA.identity.role}`,
-  description: PORTFOLIO_DATA.identity.bio,
-  openGraph: {
-    title: `${PORTFOLIO_DATA.identity.name} — ${PORTFOLIO_DATA.identity.role}`,
-    description: PORTFOLIO_DATA.identity.bio,
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPublishedPortfolioData();
+  const title = `${data.identity.name} — ${data.identity.role}`;
+  return {
+    title,
+    description: data.identity.bio,
+    openGraph: {
+      title,
+      description: data.identity.bio,
+      type: "website",
+    },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

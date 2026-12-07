@@ -6,19 +6,22 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { SectionRail } from "@/components/ui/BlueprintShell";
 import { HoloButton } from "@/components/ui/HoloButton";
 import { TelemetryCard } from "@/components/ui/TelemetryCard";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useTelemetryAudio } from "@/hooks/useTelemetryAudio";
+import type { PortfolioData } from "@/types/portfolio";
 
 interface ContactConsoleProps {
+  identity: PortfolioData["identity"];
+  social: PortfolioData["social"];
+  contact: PortfolioData["contact"];
   onCopyEmail: () => Promise<void>;
 }
 
-function LiveColomboClock() {
+function LiveColomboClock({ timezone }: { timezone: string }) {
   const [timeString, setTimeString] = useState("--:--:--");
 
   useEffect(() => {
     const formatter = new Intl.DateTimeFormat("en-GB", {
-      timeZone: PORTFOLIO_DATA.identity.timezone,
+      timeZone: timezone || "Asia/Colombo",
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
@@ -30,7 +33,7 @@ function LiveColomboClock() {
 
     const interval = window.setInterval(update, 1000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [timezone]);
 
   return (
     <span className="telemetry-mono text-xs text-[var(--ink-secondary)]">
@@ -39,8 +42,12 @@ function LiveColomboClock() {
   );
 }
 
-export function ContactConsole({ onCopyEmail }: ContactConsoleProps) {
-  const { identity, social, contact } = PORTFOLIO_DATA;
+export function ContactConsole({
+  identity,
+  social,
+  contact,
+  onCopyEmail,
+}: ContactConsoleProps) {
   const [copied, setCopied] = useState(false);
   const { playClick } = useTelemetryAudio();
 
@@ -249,7 +256,7 @@ export function ContactConsole({ onCopyEmail }: ContactConsoleProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <LiveColomboClock />
+            <LiveColomboClock timezone={identity.timezone} />
             <span className="telemetry-mono text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
               HELIOS-01 // BUILD v2.0
             </span>

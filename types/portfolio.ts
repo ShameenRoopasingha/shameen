@@ -94,3 +94,31 @@ export interface PortfolioData {
   capabilities: CapabilityDomain[];
   operationalLog: OperationalLogItem[];
 }
+
+export interface CmsProjectRecord extends ProjectSystem {
+  published: boolean;
+  sortOrder: number;
+}
+
+export interface CmsCapabilityRecord extends CapabilityDomain {
+  id: string;
+  published: boolean;
+  sortOrder: number;
+}
+
+export interface CmsLogRecord extends OperationalLogItem {
+  id: string;
+  published: boolean;
+  sortOrder: number;
+}
+
+export interface CmsAdminBundle {
+  identity: PortfolioData["identity"];
+  social: PortfolioData["social"];
+  contact: PortfolioData["contact"];
+  heroHighlights: PortfolioData["heroHighlights"];
+  heroTelemetryTabs: PortfolioData["heroTelemetryTabs"];
+  projects: CmsProjectRecord[];
+  capabilities: CmsCapabilityRecord[];
+  logs: CmsLogRecord[];
+}

@@ -4,17 +4,16 @@ import { ArrowDownRight, ArrowUpRight, Check, Copy, Terminal } from "lucide-reac
 import { useState } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { HoloButton } from "@/components/ui/HoloButton";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useTelemetryAudio } from "@/hooks/useTelemetryAudio";
-import type { TelemetryTabContent } from "@/types/portfolio";
+import type { PortfolioData, TelemetryTabContent } from "@/types/portfolio";
 
 interface HeroTelemetryProps {
+  data: PortfolioData;
   onCopyEmail: () => Promise<void>;
 }
 
-export function HeroTelemetry({ onCopyEmail }: HeroTelemetryProps) {
-  const { identity, social, contact, heroHighlights, heroTelemetryTabs } =
-    PORTFOLIO_DATA;
+export function HeroTelemetry({ data, onCopyEmail }: HeroTelemetryProps) {
+  const { identity, social, contact, heroHighlights, heroTelemetryTabs } = data;
   const [activeTab, setActiveTab] =
     useState<TelemetryTabContent["id"]>("STATUS");
   const [copied, setCopied] = useState(false);

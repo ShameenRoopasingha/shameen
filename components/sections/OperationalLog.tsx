@@ -2,9 +2,13 @@
 
 import { motion } from "framer-motion";
 import { SectionRail } from "@/components/ui/BlueprintShell";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import type { OperationalLogItem } from "@/types/portfolio";
 
-export function OperationalLog() {
+interface OperationalLogProps {
+  operationalLog: OperationalLogItem[];
+}
+
+export function OperationalLog({ operationalLog }: OperationalLogProps) {
   return (
     <SectionRail
       id="log"
@@ -24,7 +28,7 @@ export function OperationalLog() {
         transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
         className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] shadow-[inset_0_1px_0_var(--border-specular)]"
       >
-        {PORTFOLIO_DATA.operationalLog.map((entry) => (
+        {operationalLog.map((entry) => (
           <article
             key={`${entry.period}-${entry.organization}`}
             className="grid grid-cols-1 gap-4 px-5 py-6 transition-colors duration-200 hover:bg-[#10131A] sm:px-7 lg:grid-cols-12 lg:gap-6"

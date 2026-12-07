@@ -2,9 +2,13 @@
 
 import { motion } from "framer-motion";
 import { SectionRail } from "@/components/ui/BlueprintShell";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import type { CapabilityDomain } from "@/types/portfolio";
 
-export function CapabilitiesMatrix() {
+interface CapabilitiesMatrixProps {
+  capabilities: CapabilityDomain[];
+}
+
+export function CapabilitiesMatrix({ capabilities }: CapabilitiesMatrixProps) {
   return (
     <SectionRail
       id="capabilities"
@@ -13,7 +17,7 @@ export function CapabilitiesMatrix() {
       description="Production engineering layers combining AI-native speed with strict OWASP boundaries, local-first persistence, and deterministic QA."
       rightSlot={
         <span className="font-mono text-xs tracking-wider uppercase text-[var(--ink-muted)]">
-          4 CORE DOMAINS
+          {capabilities.length} CORE DOMAINS
         </span>
       }
     >
@@ -24,7 +28,7 @@ export function CapabilitiesMatrix() {
         transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
         className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--border-subtle)] shadow-[inset_0_1px_0_var(--border-specular)] md:grid-cols-2 lg:grid-cols-4"
       >
-        {PORTFOLIO_DATA.capabilities.map((domain) => (
+        {capabilities.map((domain) => (
           <div
             key={domain.code}
             className="flex h-full flex-col justify-between bg-[var(--bg-surface-1)] p-6"

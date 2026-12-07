@@ -10,11 +10,14 @@ import { OperationalLog } from "@/components/sections/OperationalLog";
 import { SystemInspector } from "@/components/sections/SystemInspector";
 import { SystemsBento } from "@/components/sections/SystemsBento";
 import { ToastSignal, type ToastPayload } from "@/components/ui/ToastSignal";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useTelemetryAudio } from "@/hooks/useTelemetryAudio";
-import type { ProjectSystem } from "@/types/portfolio";
+import type { PortfolioData, ProjectSystem } from "@/types/portfolio";
 
-export function PortfolioWorkspace() {
+interface PortfolioWorkspaceProps {
+  data: PortfolioData;
+}
+
+export function PortfolioWorkspace({ data }: PortfolioWorkspaceProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [inspectedProject, setInspectedProject] =
     useState<ProjectSystem | null>(null);
@@ -35,12 +38,12 @@ export function PortfolioWorkspace() {
   const handleCopyEmail = useCallback(async () => {
     playClick();
     try {
-      await navigator.clipboard.writeText(PORTFOLIO_DATA.contact.email);
-      showToast("EMAIL COPIED", PORTFOLIO_DATA.contact.email);
+      await navigator.clipboard.writeText(data.contact.email);
+      showToast("EMAIL COPIED", data.contact.email);
     } catch {
-      window.location.href = `mailto:${PORTFOLIO_DATA.contact.email}`;
+      window.location.href = `mailto:${data.contact.email}`;
     }
-  }, [playClick, showToast]);
+  }, [data.contact.email, playClick, showToast]);
 
   const handleAudioToggleToast = useCallback(
     (enabled: boolean) => {
@@ -55,19 +58,29 @@ export function PortfolioWorkspace() {
   return (
     <>
       <NavbarHud
+        identity={data.identity}
         onOpenPalette={() => setPaletteOpen(true)}
         onAudioToggleToast={handleAudioToggleToast}
       />
 
       <main id="main-content">
-        <HeroTelemetry onCopyEmail={handleCopyEmail} />
-        <SystemsBento onSelectProject={setInspectedProject} />
-        <CapabilitiesMatrix />
-        <OperationalLog />
-        <ContactConsole onCopyEmail={handleCopyEmail} />
+        <HeroTelemetry data={data} onCopyEmail={handleCopyEmail} />
+        <SystemsBento
+          projects={data.projects}
+          onSelectProject={setInspectedProject}
+        />
+        <CapabilitiesMatrix capabilities={data.capabilities} />
+        <OperationalLog operationalLog={data.operationalLog} />
+        <ContactConsole
+          identity={data.identity}
+          social={data.social}
+          contact={data.contact}
+          onCopyEmail={handleCopyEmail}
+        />
       </main>
 
       <CommandPalette
+        data={data}
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         onInspectProject={setInspectedProject}

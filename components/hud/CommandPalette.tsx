@@ -9,14 +9,15 @@ import {
   CornerDownLeft,
   Cpu,
   Layers,
+  Lock,
   Mail,
   Terminal,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useTelemetryAudio } from "@/hooks/useTelemetryAudio";
-import type { ProjectSystem } from "@/types/portfolio";
+import type { PortfolioData, ProjectSystem } from "@/types/portfolio";
 
 interface CommandItem {
   id: string;
@@ -27,6 +28,7 @@ interface CommandItem {
 }
 
 interface CommandPaletteProps {
+  data: PortfolioData;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onInspectProject: (project: ProjectSystem) => void;
@@ -34,6 +36,7 @@ interface CommandPaletteProps {
 }
 
 export function CommandPalette({
+  data,
   open,
   onOpenChange,
   onInspectProject,
@@ -43,6 +46,7 @@ export function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedLocal, setCopiedLocal] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const { playClick } = useTelemetryAudio();
 
   const closePalette = useCallback(() => {
@@ -96,7 +100,18 @@ export function CommandPalette({
         hint: "04 // CONTACT",
         run: () => jumpTo("contact"),
       },
-      ...PORTFOLIO_DATA.projects.map((project) => ({
+      {
+        id: "nav-cms-admin",
+        group: "NAVIGATION",
+        label: "Open HELIOS-01 CMS Console",
+        hint: "/admin",
+        run: () => {
+          playClick();
+          closePalette();
+          router.push("/admin");
+        },
+      },
+      ...data.projects.map((project) => ({
         id: `inspect-${project.id}`,
         group: "SYSTEMS" as const,
         label: `Inspect ${project.title}`,
@@ -111,7 +126,7 @@ export function CommandPalette({
         id: "act-copy-email",
         group: "ACTIONS",
         label: copiedLocal ? "Copied Email Address" : "Copy Contact Email",
-        hint: PORTFOLIO_DATA.contact.email,
+        hint: data.contact.email,
         run: () => {
           void onCopyEmail();
           setCopiedLocal(true);
@@ -128,52 +143,52 @@ export function CommandPalette({
         hint: "mailto:",
         run: () => {
           playClick();
-          window.location.href = `mailto:${PORTFOLIO_DATA.contact.email}`;
+          window.location.href = `mailto:${data.contact.email}`;
           closePalette();
         },
       },
       {
         id: "link-github",
         group: "LINKS",
-        label: `Open ${PORTFOLIO_DATA.social.github.label} Profile`,
-        hint: PORTFOLIO_DATA.social.github.handle,
-        run: () => openExternal(PORTFOLIO_DATA.social.github.url),
+        label: `Open ${data.social.github.label} Profile`,
+        hint: data.social.github.handle,
+        run: () => openExternal(data.social.github.url),
       },
       {
         id: "link-linkedin",
         group: "LINKS",
-        label: `Open ${PORTFOLIO_DATA.social.linkedin.label} Profile`,
-        hint: PORTFOLIO_DATA.social.linkedin.handle,
-        run: () => openExternal(PORTFOLIO_DATA.social.linkedin.url),
+        label: `Open ${data.social.linkedin.label} Profile`,
+        hint: data.social.linkedin.handle,
+        run: () => openExternal(data.social.linkedin.url),
       },
       {
         id: "link-bitgard",
         group: "LINKS",
         label: "Open bitgard.tech",
         hint: "bitgard.tech ↗",
-        run: () => openExternal(PORTFOLIO_DATA.contact.heroUrl),
+        run: () => openExternal(data.contact.heroUrl),
       },
       {
         id: "link-vigil",
         group: "LINKS",
         label: "Open VIGIL Production SaaS",
         hint: "vigil.bitgard.tech ↗",
-        run: () => openExternal(PORTFOLIO_DATA.contact.liveFlagshipUrl),
+        run: () => openExternal(data.contact.liveFlagshipUrl),
       },
     ];
 
-    if (PORTFOLIO_DATA.contact.resumeUrl) {
+    if (data.contact.resumeUrl) {
       list.push({
         id: "link-resume",
         group: "LINKS",
         label: "Open Resume PDF",
         hint: "PDF ↗",
-        run: () => openExternal(PORTFOLIO_DATA.contact.resumeUrl),
+        run: () => openExternal(data.contact.resumeUrl),
       });
     }
 
     return list;
-  }, [closePalette, copiedLocal, onCopyEmail, onInspectProject, playClick]);
+  }, [closePalette, copiedLocal, data, onCopyEmail, onInspectProject, playClick, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -269,7 +284,7 @@ export function CommandPalette({
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleListKeyDown}
-                placeholder="Search sections, systems, or profile links..."
+                placeholder="Search sections, systems, CMS, or profile links..."
                 className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
                 aria-label="Filter commands"
               />
@@ -306,7 +321,12 @@ export function CommandPalette({
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            {item.group === "NAVIGATION" ? (
+                            {item.id === "nav-cms-admin" ? (
+                              <Lock
+                                className="h-4 w-4 shrink-0 text-[var(--ink-accent)]"
+                                strokeWidth={1.5}
+                              />
+                            ) : item.group === "NAVIGATION" ? (
                               <Layers
                                 className={`h-4 w-4 shrink-0 ${
                                   isActive

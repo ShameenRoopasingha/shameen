@@ -5,13 +5,13 @@ import { ArrowUpRight, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { SectionRail } from "@/components/ui/BlueprintShell";
 import { TelemetryCard } from "@/components/ui/TelemetryCard";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useTelemetryAudio } from "@/hooks/useTelemetryAudio";
 import type { ProjectStatus, ProjectSystem } from "@/types/portfolio";
 
 type FilterOption = "ALL" | ProjectStatus;
 
 interface SystemsBentoProps {
+  projects: ProjectSystem[];
   onSelectProject: (project: ProjectSystem) => void;
 }
 
@@ -41,19 +41,19 @@ function getResponsiveColSpan(
   return "md:col-span-3 lg:col-span-6";
 }
 
-export function SystemsBento({ onSelectProject }: SystemsBentoProps) {
+export function SystemsBento({ projects, onSelectProject }: SystemsBentoProps) {
   const [filter, setFilter] = useState<FilterOption>("ALL");
   const { playClick } = useTelemetryAudio();
 
   const availableStatuses = Array.from(
-    new Set(PORTFOLIO_DATA.projects.map((p) => p.status))
+    new Set(projects.map((p) => p.status))
   );
   const filterOptions: FilterOption[] = ["ALL", ...availableStatuses];
 
   const visibleProjects =
     filter === "ALL"
-      ? PORTFOLIO_DATA.projects
-      : PORTFOLIO_DATA.projects.filter((project) => project.status === filter);
+      ? projects
+      : projects.filter((project) => project.status === filter);
 
   return (
     <SectionRail
