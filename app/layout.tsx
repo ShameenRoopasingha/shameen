@@ -45,10 +45,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body
         id="top"
+        suppressHydrationWarning
         className="relative min-h-full bg-[var(--bg-void)] text-[var(--ink-primary)] selection:bg-[#FF4D00]/30"
       >
         <a
