@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  ArrowLeft,
   ArrowUpRight,
+  ChevronRight,
   Cpu,
   Layers,
   LogOut,
@@ -25,6 +27,7 @@ import {
   upsertLogAction,
   upsertProjectAction,
 } from "@/app/admin/actions";
+import { PwaInstallBridge } from "@/components/admin/PwaInstallBridge";
 import { HoloButton } from "@/components/ui/HoloButton";
 import { ToastSignal, type ToastPayload } from "@/components/ui/ToastSignal";
 import type {
@@ -37,6 +40,7 @@ import type {
 } from "@/types/portfolio";
 
 type CmsTab = "systems" | "capabilities" | "logs" | "profile";
+type MobileView = "list" | "editor";
 
 interface CmsDashboardProps {
   adminEmail: string;
@@ -44,10 +48,10 @@ interface CmsDashboardProps {
 }
 
 const INPUT_CLASS =
-  "min-h-[44px] w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] px-3.5 py-2 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none";
+  "min-h-[44px] w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] px-3.5 py-2 font-mono text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none sm:text-xs";
 
 const TEXTAREA_CLASS =
-  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none";
+  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] px-3.5 py-2.5 font-mono text-base leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none sm:text-xs";
 
 function FieldLabel({
   htmlFor,
@@ -63,6 +67,45 @@ function FieldLabel({
     >
       {children}
     </label>
+  );
+}
+
+function MobileEditorHeader({
+  title,
+  saving,
+  onBack,
+  onSave,
+}: {
+  title: string;
+  saving: boolean;
+  onBack: () => void;
+  onSave: () => void;
+}) {
+  return (
+    <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-void)] p-2 lg:hidden">
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2.5 font-mono text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+      >
+        <ArrowLeft className="h-4 w-4 text-[var(--ink-accent)]" strokeWidth={1.5} />
+        <span>LIST</span>
+      </button>
+
+      <span className="truncate font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)]">
+        {title}
+      </span>
+
+      <HoloButton
+        variant="holo"
+        disabled={saving}
+        onClick={onSave}
+        className="min-h-[40px] px-3 text-xs"
+      >
+        <Save className="h-3.5 w-3.5" strokeWidth={1.5} />
+        <span>{saving ? "..." : "Save"}</span>
+      </HoloButton>
+    </div>
   );
 }
 
@@ -121,9 +164,22 @@ function emptyLog(nextIndex: number): CmsLogRecord {
   };
 }
 
+const CMS_TABS = [
+  { id: "systems", desktopLabel: "01 // SYSTEMS", mobileLabel: "Systems", icon: Cpu },
+  {
+    id: "capabilities",
+    desktopLabel: "02 // CAPABILITIES",
+    mobileLabel: "Stack",
+    icon: Layers,
+  },
+  { id: "logs", desktopLabel: "03 // OPERATIONAL LOG", mobileLabel: "Log", icon: Terminal },
+  { id: "profile", desktopLabel: "04 // PROFILE & LINKS", mobileLabel: "Profile", icon: User },
+] as const;
+
 export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<CmsTab>("systems");
+  const [mobileView, setMobileView] = useState<MobileView>("list");
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastPayload | null>(null);
@@ -183,9 +239,17 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
   };
 
+  const switchTab = (tab: CmsTab) => {
+    setActiveTab(tab);
+    setMobileView(tab === "profile" ? "editor" : "list");
+    setErrorBanner(null);
+    setConfirmDeleteId(null);
+  };
+
   const selectProject = (project: CmsProjectRecord | "new") => {
     setConfirmDeleteId(null);
     setErrorBanner(null);
+    setMobileView("editor");
     if (project === "new") {
       const next = emptyProject(initialBundle.projects.length + 1);
       setSelectedProjectId("new");
@@ -203,6 +267,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
   const selectCapability = (cap: CmsCapabilityRecord | "new") => {
     setConfirmDeleteId(null);
     setErrorBanner(null);
+    setMobileView("editor");
     if (cap === "new") {
       const next = emptyCapability(initialBundle.capabilities.length + 1);
       setSelectedCapId("new");
@@ -218,6 +283,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
   const selectLog = (log: CmsLogRecord | "new") => {
     setConfirmDeleteId(null);
     setErrorBanner(null);
+    setMobileView("editor");
     if (log === "new") {
       const next = emptyLog(initialBundle.logs.length + 1);
       setSelectedLogId("new");
@@ -270,6 +336,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
     }
     notify("SYSTEM DELETED", res.message);
     selectProject("new");
+    setMobileView("list");
     router.refresh();
   };
 
@@ -312,6 +379,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
     }
     notify("CAPABILITY DELETED", res.message);
     selectCapability("new");
+    setMobileView("list");
     router.refresh();
   };
 
@@ -356,6 +424,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
     }
     notify("LOG DELETED", res.message);
     selectLog("new");
+    setMobileView("list");
     router.refresh();
   };
 
@@ -374,58 +443,59 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
   };
 
   return (
-    <div className="min-h-screen px-4 py-6 sm:px-8 sm:py-8">
+    <div className="min-h-screen px-4 pt-4 pb-28 sm:px-8 sm:pt-6 lg:pb-12">
       {/* Top CMS HUD Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-hud)] px-4 py-3 backdrop-blur-[16px] shadow-[inset_0_1px_0_var(--border-specular)] sm:px-6">
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-2)] font-mono text-xs font-semibold text-[var(--ink-primary)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-hud)] px-3.5 py-3 backdrop-blur-[16px] shadow-[inset_0_1px_0_var(--border-specular)] sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-2)] font-mono text-xs font-semibold text-[var(--ink-primary)]">
             {initialBundle.identity.monogram}
           </span>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-display text-sm font-semibold text-[var(--ink-primary)]">
-                HELIOS-01 // CMS CONSOLE
+              <span className="truncate font-display text-sm font-semibold text-[var(--ink-primary)]">
+                HELIOS-01 // CMS
               </span>
-              <span className="signal-led inline-block" aria-hidden="true" />
+              <span className="signal-led inline-block shrink-0" aria-hidden="true" />
             </div>
-            <p className="font-mono text-[11px] text-[var(--ink-secondary)]">
-              OPERATOR: {adminEmail}
+            <p className="truncate font-mono text-[11px] text-[var(--ink-secondary)]">
+              {adminEmail}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <PwaInstallBridge />
+
           <Link
             href="/"
-            className="btn-matte min-h-[44px] font-mono text-xs"
+            className="btn-matte min-h-[44px] px-3 font-mono text-xs"
           >
-            <span>Live Portfolio</span>
+            <span className="hidden sm:inline">Live Portfolio</span>
+            <span className="sm:hidden">Site</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-[var(--ink-accent)]" strokeWidth={1.5} />
           </Link>
 
           <form action={signOutAction}>
-            <HoloButton type="submit" variant="matte" className="font-mono text-xs">
+            <HoloButton
+              type="submit"
+              variant="matte"
+              aria-label="Sign out"
+              className="min-h-[44px] px-3 font-mono text-xs"
+            >
               <LogOut className="h-3.5 w-3.5 text-[var(--ink-accent)]" strokeWidth={1.5} />
-              <span>Sign Out</span>
+              <span className="hidden sm:inline">Sign Out</span>
             </HoloButton>
           </form>
         </div>
       </header>
 
-      {/* Navigation Tabs */}
+      {/* Desktop Top Navigation Tabs */}
       <div
         role="tablist"
         aria-label="CMS Modules"
-        className="mt-6 flex flex-wrap gap-2"
+        className="mt-6 hidden flex-wrap gap-2 lg:flex"
       >
-        {(
-          [
-            { id: "systems", label: "01 // SYSTEMS", icon: Cpu },
-            { id: "capabilities", label: "02 // CAPABILITIES", icon: Layers },
-            { id: "logs", label: "03 // OPERATIONAL LOG", icon: Terminal },
-            { id: "profile", label: "04 // PROFILE & LINKS", icon: User },
-          ] as const
-        ).map((tab) => {
+        {CMS_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
@@ -434,11 +504,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => {
-                setActiveTab(tab.id);
-                setErrorBanner(null);
-                setConfirmDeleteId(null);
-              }}
+              onClick={() => switchTab(tab.id)}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 font-mono text-xs tracking-wider uppercase transition-colors cursor-pointer ${
                 active
                   ? "bg-[image:var(--grad-holo-foil)] font-semibold text-[#060608] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
@@ -446,7 +512,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
               }`}
             >
               <Icon className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>{tab.label}</span>
+              <span>{tab.desktopLabel}</span>
             </button>
           );
         })}
@@ -463,9 +529,13 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
 
       {/* TAB 1: SYSTEMS */}
       {activeTab === "systems" ? (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-12">
           {/* List Sidebar */}
-          <div className="space-y-2.5 lg:col-span-4">
+          <div
+            className={`space-y-3 lg:col-span-4 ${
+              mobileView === "editor" ? "hidden lg:block" : "block"
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
                 SYSTEM MODULES ({initialBundle.projects.length})
@@ -473,7 +543,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
               <HoloButton
                 variant="matte"
                 onClick={() => selectProject("new")}
-                className="min-h-[38px] px-3 font-mono text-[11px]"
+                className="min-h-[44px] px-3.5 font-mono text-[11px]"
               >
                 <Plus className="h-3.5 w-3.5 text-[var(--ink-accent)]" strokeWidth={1.5} />
                 <span>NEW SYSTEM</span>
@@ -488,9 +558,9 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                     key={proj.id}
                     type="button"
                     onClick={() => selectProject(proj)}
-                    className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
+                    className={`flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
                       selected
-                        ? "bg-[var(--bg-surface-2)] border-l-2 border-[var(--holo-core)]"
+                        ? "border-l-2 border-[var(--holo-core)] bg-[var(--bg-surface-2)]"
                         : "hover:bg-[#10131A]"
                     }`}
                   >
@@ -503,9 +573,10 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                         {proj.title}
                       </p>
                     </div>
-                    <span className="font-mono text-[10px] text-[var(--ink-muted)]">
-                      #{proj.sortOrder}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2 text-[var(--ink-muted)]">
+                      <span className="font-mono text-[10px]">#{proj.sortOrder}</span>
+                      <ChevronRight className="h-4 w-4 lg:hidden" strokeWidth={1.5} />
+                    </div>
                   </button>
                 );
               })}
@@ -513,7 +584,18 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
           </div>
 
           {/* System Form */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-5 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7 lg:col-span-8">
+          <div
+            className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-4 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7 lg:col-span-8 ${
+              mobileView === "list" ? "hidden lg:block" : "block"
+            }`}
+          >
+            <MobileEditorHeader
+              title={projectDraft.code || "NEW SYSTEM"}
+              saving={saving}
+              onBack={() => setMobileView("list")}
+              onSave={handleSaveProject}
+            />
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <FieldLabel htmlFor="proj-id">Slug ID</FieldLabel>
@@ -706,12 +788,12 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                       ],
                     })
                   }
-                  className="font-mono text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                  className="min-h-[36px] px-2 font-mono text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
                 >
                   + ADD NODE
                 </button>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {projectDraft.nodes.map((node, idx) => (
                   <div
                     key={node.id}
@@ -847,7 +929,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex w-full flex-wrap items-center justify-end gap-2.5 sm:w-auto">
                 {selectedProjectId !== "new" ? (
                   confirmDeleteId === projectDraft.id ? (
                     <HoloButton
@@ -874,6 +956,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                   variant="holo"
                   disabled={saving}
                   onClick={handleSaveProject}
+                  className="flex-1 sm:flex-initial"
                 >
                   <Save className="h-4 w-4" strokeWidth={1.5} />
                   <span>{saving ? "SAVING..." : "Save System"}</span>
@@ -886,8 +969,12 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
 
       {/* TAB 2: CAPABILITIES */}
       {activeTab === "capabilities" ? (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-2.5 lg:col-span-4">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-12">
+          <div
+            className={`space-y-3 lg:col-span-4 ${
+              mobileView === "editor" ? "hidden lg:block" : "block"
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
                 CAPABILITY DOMAINS ({initialBundle.capabilities.length})
@@ -895,7 +982,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
               <HoloButton
                 variant="matte"
                 onClick={() => selectCapability("new")}
-                className="min-h-[38px] px-3 font-mono text-[11px]"
+                className="min-h-[44px] px-3.5 font-mono text-[11px]"
               >
                 <Plus className="h-3.5 w-3.5 text-[var(--ink-accent)]" strokeWidth={1.5} />
                 <span>NEW DOMAIN</span>
@@ -910,9 +997,9 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                     key={cap.id}
                     type="button"
                     onClick={() => selectCapability(cap)}
-                    className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
+                    className={`flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
                       selected
-                        ? "bg-[var(--bg-surface-2)] border-l-2 border-[var(--holo-core)]"
+                        ? "border-l-2 border-[var(--holo-core)] bg-[var(--bg-surface-2)]"
                         : "hover:bg-[#10131A]"
                     }`}
                   >
@@ -924,16 +1011,28 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                         {cap.title}
                       </p>
                     </div>
-                    <span className="font-mono text-[10px] text-[var(--ink-muted)]">
-                      #{cap.sortOrder}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2 text-[var(--ink-muted)]">
+                      <span className="font-mono text-[10px]">#{cap.sortOrder}</span>
+                      <ChevronRight className="h-4 w-4 lg:hidden" strokeWidth={1.5} />
+                    </div>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-5 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7 lg:col-span-8">
+          <div
+            className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-4 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7 lg:col-span-8 ${
+              mobileView === "list" ? "hidden lg:block" : "block"
+            }`}
+          >
+            <MobileEditorHeader
+              title={capDraft.code || "NEW DOMAIN"}
+              saving={saving}
+              onBack={() => setMobileView("list")}
+              onSave={handleSaveCapability}
+            />
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <FieldLabel htmlFor="cap-code">Code</FieldLabel>
@@ -1014,7 +1113,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                 <span>PUBLISHED</span>
               </label>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex w-full flex-wrap items-center justify-end gap-2.5 sm:w-auto">
                 {selectedCapId !== "new" && capDraft.id ? (
                   confirmDeleteId === capDraft.id ? (
                     <HoloButton
@@ -1041,6 +1140,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                   variant="holo"
                   disabled={saving}
                   onClick={handleSaveCapability}
+                  className="flex-1 sm:flex-initial"
                 >
                   <Save className="h-4 w-4" strokeWidth={1.5} />
                   <span>{saving ? "SAVING..." : "Save Capability"}</span>
@@ -1053,8 +1153,12 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
 
       {/* TAB 3: OPERATIONAL LOG */}
       {activeTab === "logs" ? (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-2.5 lg:col-span-4">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-12">
+          <div
+            className={`space-y-3 lg:col-span-4 ${
+              mobileView === "editor" ? "hidden lg:block" : "block"
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
                 LOG ENTRIES ({initialBundle.logs.length})
@@ -1062,7 +1166,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
               <HoloButton
                 variant="matte"
                 onClick={() => selectLog("new")}
-                className="min-h-[38px] px-3 font-mono text-[11px]"
+                className="min-h-[44px] px-3.5 font-mono text-[11px]"
               >
                 <Plus className="h-3.5 w-3.5 text-[var(--ink-accent)]" strokeWidth={1.5} />
                 <span>NEW LOG</span>
@@ -1077,9 +1181,9 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                     key={entry.id}
                     type="button"
                     onClick={() => selectLog(entry)}
-                    className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
+                    className={`flex min-h-[68px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
                       selected
-                        ? "bg-[var(--bg-surface-2)] border-l-2 border-[var(--holo-core)]"
+                        ? "border-l-2 border-[var(--holo-core)] bg-[var(--bg-surface-2)]"
                         : "hover:bg-[#10131A]"
                     }`}
                   >
@@ -1094,13 +1198,25 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                         {entry.organization}
                       </p>
                     </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)] lg:hidden" strokeWidth={1.5} />
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-5 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7 lg:col-span-8">
+          <div
+            className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-4 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7 lg:col-span-8 ${
+              mobileView === "list" ? "hidden lg:block" : "block"
+            }`}
+          >
+            <MobileEditorHeader
+              title={logDraft.period || "NEW LOG"}
+              saving={saving}
+              onBack={() => setMobileView("list")}
+              onSave={handleSaveLog}
+            />
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <FieldLabel htmlFor="log-period">Period</FieldLabel>
@@ -1212,7 +1328,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                 <span>PUBLISHED</span>
               </label>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex w-full flex-wrap items-center justify-end gap-2.5 sm:w-auto">
                 {selectedLogId !== "new" && logDraft.id ? (
                   confirmDeleteId === logDraft.id ? (
                     <HoloButton
@@ -1239,6 +1355,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
                   variant="holo"
                   disabled={saving}
                   onClick={handleSaveLog}
+                  className="flex-1 sm:flex-initial"
                 >
                   <Save className="h-4 w-4" strokeWidth={1.5} />
                   <span>{saving ? "SAVING..." : "Save Log Entry"}</span>
@@ -1251,7 +1368,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
 
       {/* TAB 4: PROFILE & LINKS */}
       {activeTab === "profile" ? (
-        <div className="mt-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-5 shadow-[inset_0_1px_0_var(--border-specular)] sm:p-7">
+        <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-4 shadow-[inset_0_1px_0_var(--border-specular)] sm:mt-6 sm:p-7">
           <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--ink-accent)]">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
             <span>SINGLE SOURCE PROFILE & LINKS</span>
@@ -1572,6 +1689,7 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
               variant="holo"
               disabled={saving}
               onClick={handleSaveProfile}
+              className="w-full sm:w-auto"
             >
               <Save className="h-4 w-4" strokeWidth={1.5} />
               <span>{saving ? "SAVING..." : "Save Profile & Links"}</span>
@@ -1579,6 +1697,40 @@ export function CmsDashboard({ adminEmail, initialBundle }: CmsDashboardProps) {
           </div>
         </div>
       ) : null}
+
+      {/* Mobile Fixed Bottom App Tab Bar */}
+      <nav
+        aria-label="Mobile CMS Navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-hud)] backdrop-blur-[16px] pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <div className="grid grid-cols-4">
+          {CMS_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => switchTab(tab.id)}
+                className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 font-mono text-[10px] tracking-wider uppercase transition-colors cursor-pointer ${
+                  active
+                    ? "text-[var(--ink-accent)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink-secondary)]"
+                }`}
+              >
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 right-5 left-5 h-[2px] rounded-full bg-[var(--holo-core)] shadow-[0_0_8px_rgba(255,77,0,0.85)]"
+                  />
+                ) : null}
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                <span>{tab.mobileLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       <ToastSignal toast={toast} />
     </div>

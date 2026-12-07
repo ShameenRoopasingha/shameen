@@ -4,6 +4,7 @@ import { ArrowLeft, KeyRound, Lock, Mail, ShieldCheck, Terminal } from "lucide-r
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { PwaInstallBridge } from "@/components/admin/PwaInstallBridge";
 import { HoloButton } from "@/components/ui/HoloButton";
 import { TelemetryCard } from "@/components/ui/TelemetryCard";
 import { createClient } from "@/lib/supabase/client";
@@ -98,8 +99,8 @@ export function LoginConsole({
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-between px-5 py-10 sm:px-8">
-      <div>
+    <div className="flex min-h-screen flex-col justify-between px-4 pt-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-10">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] px-3.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:border-[rgba(255,122,47,0.45)] hover:text-[var(--ink-primary)]"
@@ -107,6 +108,8 @@ export function LoginConsole({
           <ArrowLeft className="h-3.5 w-3.5 text-[var(--ink-accent)]" strokeWidth={1.5} />
           <span>RETURN TO PORTFOLIO</span>
         </Link>
+
+        <PwaInstallBridge />
       </div>
 
       <div className="mx-auto my-12 w-full max-w-md">
@@ -183,7 +186,7 @@ export function LoginConsole({
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="min-h-[44px] w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] pr-3.5 pl-10 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] pr-3.5 pl-10 font-mono text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none sm:text-xs"
                   placeholder="operator@domain.com"
                 />
               </div>
@@ -212,7 +215,7 @@ export function LoginConsole({
                     }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="min-h-[44px] w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] pr-3.5 pl-10 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-void)] pr-3.5 pl-10 font-mono text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--holo-gold)] focus:outline-none sm:text-xs"
                     placeholder="Minimum 8 characters"
                   />
                 </div>
