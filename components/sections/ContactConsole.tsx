@@ -73,7 +73,7 @@ export function ContactConsole({
         <TelemetryCard className="p-6 sm:p-8 lg:p-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             {/* Left Info */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-2.5 py-1 telemetry-mono text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">
                 <Cpu
                   className="h-3.5 w-3.5 text-[var(--ink-accent)]"
@@ -116,12 +116,12 @@ export function ContactConsole({
             </div>
 
             {/* Right Actions */}
-            <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
-              <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+            <div className="flex flex-col gap-3 lg:col-span-6 lg:items-end">
+              <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2 lg:w-auto">
                 <HoloButton
                   variant="holo"
                   onClick={handleCopy}
-                  className="w-full sm:w-auto"
+                  className="w-full"
                   aria-live="polite"
                 >
                   {copied ? (
@@ -143,21 +143,21 @@ export function ContactConsole({
                   href={`mailto:${contact.email}`}
                   variant="matte"
                   onClick={() => playClick()}
-                  className="w-full sm:w-auto"
+                  className="w-full"
                 >
                   <Mail className="h-4 w-4" strokeWidth={1.5} />
                   <span>Direct Email</span>
                 </HoloButton>
               </div>
 
-              <div className="flex flex-wrap gap-2.5 pt-1">
+              <div className="flex w-full flex-wrap gap-2.5 lg:justify-end">
                 <HoloButton
                   href={social.github.url}
                   external
                   variant="matte"
                   onClick={() => playClick()}
                   aria-label={`Open ${social.github.label} profile (${social.github.handle})`}
-                  className="telemetry-mono text-xs"
+                  className="telemetry-mono !px-3.5 text-xs"
                 >
                   <GithubIcon strokeWidth={1.5} className="h-4 w-4" />
                   <span>{social.github.label}</span>
@@ -173,7 +173,7 @@ export function ContactConsole({
                   variant="matte"
                   onClick={() => playClick()}
                   aria-label={`Open ${social.linkedin.label} profile (${social.linkedin.handle})`}
-                  className="telemetry-mono text-xs"
+                  className="telemetry-mono !px-3.5 text-xs"
                 >
                   <LinkedinIcon strokeWidth={1.5} className="h-4 w-4" />
                   <span>{social.linkedin.label}</span>
@@ -189,7 +189,7 @@ export function ContactConsole({
                   variant="matte"
                   onClick={() => playClick()}
                   aria-label="Open bitgard.tech"
-                  className="telemetry-mono text-xs"
+                  className="telemetry-mono !px-3.5 text-xs"
                 >
                   <span>bitgard.tech</span>
                   <ArrowUpRight
@@ -205,7 +205,7 @@ export function ContactConsole({
                     variant="matte"
                     onClick={() => playClick()}
                     aria-label="Open Resume PDF"
-                    className="telemetry-mono text-xs"
+                    className="telemetry-mono !px-3.5 text-xs"
                   >
                     <span>Resume PDF</span>
                     <ArrowUpRight
